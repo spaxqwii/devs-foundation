@@ -16,3 +16,16 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: pytest -v
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image tagged with commit SHA
+        run: docker build -t foundation-app:sha-${GITHUB_SHA::7} .
+      - name: Confirm user and health inside the image
+        run: |
+          docker run -d --name app -p 8000:8000 foundation-app:sha-${GITHUB_SHA::7}
+          sleep 5
+          curl -sf localhost:8000/health
+          docker run --rm foundation-app:sha-${GITHUB_SHA::7} whoami
