@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foundation-app
+  namespace: apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: foundation-app
+  template:
+    metadata:
+      labels:
+        app: foundation-app
+    spec:
+      containers:
+      - name: app
+        image: foundation-app:$SHA
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foundation-app
+  namespace: apps
+spec:
+  selector:
+    app: foundation-app
+  ports:
+  - port: 80
+    targetPort: 8000
