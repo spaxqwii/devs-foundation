@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: app
-        image: foundation-app:$SHA
+        image: foundation-app:sha-REPLACE-ME
         imagePullPolicy: Never
         ports:
         - containerPort: 8000
